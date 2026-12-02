@@ -437,7 +437,17 @@ struct RaBitQDistanceComputerNotQ final : RaBitQDistanceComputer {
         const IDSelectorContextDispatch sel_dispatch(sel, store_pairs);
 
         size_t nup = 0;
+        // The codes are consumed sequentially and the ids are read for
+        // every candidate that passes the threshold, so prefetching a few
+        // entries ahead hides the memory latency of both streams.
+        constexpr size_t prefetch_ahead = 8;
         for (size_t j = 0; j < list_size; j++) {
+            if (j + prefetch_ahead < list_size) {
+                prefetch_L2(list_codes + prefetch_ahead * list_code_size);
+                if (!store_pairs) {
+                    prefetch_L2(ids + j + prefetch_ahead);
+                }
+            }
             if (sel != nullptr) {
                 idx_t id = store_pairs ? lo_build(list_no, j) : ids[j];
                 if (!sel_dispatch.is_member(
