@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <faiss/cppcontrib/detail/UintReader.h>
 #include <cstddef>
 #include <cstdint>
 
@@ -24,10 +25,8 @@ struct IndexMinMaxDecoder {
             const float* const __restrict pqFineCentroids,
             const uint8_t* const __restrict code,
             float* const __restrict outputStore) {
-        const float* const __restrict codeFloat =
-                reinterpret_cast<const float*>(code);
-        const float scaler = codeFloat[0];
-        const float minv = codeFloat[1];
+        const float scaler = detail::load_unaligned<float>(code);
+        const float minv = detail::load_unaligned<float>(code + sizeof(float));
 
         SubIndexT::store(
                 pqCoarseCentroids,
@@ -45,10 +44,8 @@ struct IndexMinMaxDecoder {
             const float* const __restrict pqFineCentroids,
             const uint8_t* const __restrict code,
             float* const __restrict outputStore) {
-        const float* const __restrict codeFloat =
-                reinterpret_cast<const float*>(code);
-        const float scaler = codeFloat[0];
-        const float minv = codeFloat[1];
+        const float scaler = detail::load_unaligned<float>(code);
+        const float minv = detail::load_unaligned<float>(code + sizeof(float));
 
         SubIndexT::store(
                 pqFineCentroids, code + 2 * sizeof(float), outputStore);
@@ -68,10 +65,9 @@ struct IndexMinMaxDecoder {
             const float weight,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict codeFloat =
-                reinterpret_cast<const float*>(code);
-        const float scaler = codeFloat[0] * weight;
-        const float minv = codeFloat[1] * weight;
+        const float scaler = detail::load_unaligned<float>(code) * weight;
+        const float minv =
+                detail::load_unaligned<float>(code + sizeof(float)) * weight;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -93,10 +89,9 @@ struct IndexMinMaxDecoder {
             const float weight,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict codeFloat =
-                reinterpret_cast<const float*>(code);
-        const float scaler = codeFloat[0] * weight;
-        const float minv = codeFloat[1] * weight;
+        const float scaler = detail::load_unaligned<float>(code) * weight;
+        const float minv =
+                detail::load_unaligned<float>(code + sizeof(float)) * weight;
 
         SubIndexT::accum(
                 pqFineCentroids, code + 2 * sizeof(float), scaler, outputAccum);
@@ -123,15 +118,13 @@ struct IndexMinMaxDecoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
         SubIndexT::accum(
                 pqCoarseCentroids0,
@@ -164,15 +157,13 @@ struct IndexMinMaxDecoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -202,15 +193,13 @@ struct IndexMinMaxDecoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
         SubIndexT::accum(
                 pqFineCentroids0,
@@ -239,15 +228,13 @@ struct IndexMinMaxDecoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
         SubIndexT::accum(
                 pqFineCentroids,
@@ -284,20 +271,17 @@ struct IndexMinMaxDecoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
-        const float* const __restrict code2Float =
-                reinterpret_cast<const float*>(code2);
-        const float scaler2 = code2Float[0] * weight2;
-        const float minv2 = code2Float[1] * weight2;
+        const float scaler2 = detail::load_unaligned<float>(code2) * weight2;
+        const float minv2 =
+                detail::load_unaligned<float>(code2 + sizeof(float)) * weight2;
 
         SubIndexT::accum(
                 pqCoarseCentroids0,
@@ -337,20 +321,17 @@ struct IndexMinMaxDecoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
-        const float* const __restrict code2Float =
-                reinterpret_cast<const float*>(code2);
-        const float scaler2 = code2Float[0] * weight2;
-        const float minv2 = code2Float[1] * weight2;
+        const float scaler2 = detail::load_unaligned<float>(code2) * weight2;
+        const float minv2 =
+                detail::load_unaligned<float>(code2 + sizeof(float)) * weight2;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -386,20 +367,17 @@ struct IndexMinMaxDecoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
-        const float* const __restrict code2Float =
-                reinterpret_cast<const float*>(code2);
-        const float scaler2 = code2Float[0] * weight2;
-        const float minv2 = code2Float[1] * weight2;
+        const float scaler2 = detail::load_unaligned<float>(code2) * weight2;
+        const float minv2 =
+                detail::load_unaligned<float>(code2 + sizeof(float)) * weight2;
 
         SubIndexT::accum(
                 pqFineCentroids0,
@@ -434,20 +412,17 @@ struct IndexMinMaxDecoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const float* const __restrict code0Float =
-                reinterpret_cast<const float*>(code0);
-        const float scaler0 = code0Float[0] * weight0;
-        const float minv0 = code0Float[1] * weight0;
+        const float scaler0 = detail::load_unaligned<float>(code0) * weight0;
+        const float minv0 =
+                detail::load_unaligned<float>(code0 + sizeof(float)) * weight0;
 
-        const float* const __restrict code1Float =
-                reinterpret_cast<const float*>(code1);
-        const float scaler1 = code1Float[0] * weight1;
-        const float minv1 = code1Float[1] * weight1;
+        const float scaler1 = detail::load_unaligned<float>(code1) * weight1;
+        const float minv1 =
+                detail::load_unaligned<float>(code1 + sizeof(float)) * weight1;
 
-        const float* const __restrict code2Float =
-                reinterpret_cast<const float*>(code2);
-        const float scaler2 = code2Float[0] * weight2;
-        const float minv2 = code2Float[1] * weight2;
+        const float scaler2 = detail::load_unaligned<float>(code2) * weight2;
+        const float minv2 =
+                detail::load_unaligned<float>(code2 + sizeof(float)) * weight2;
 
         SubIndexT::accum(
                 pqFineCentroids,

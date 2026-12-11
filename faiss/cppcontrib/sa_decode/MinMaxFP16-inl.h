@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <faiss/cppcontrib/detail/UintReader.h>
 #include <cstddef>
 #include <cstdint>
 
@@ -26,10 +27,10 @@ struct IndexMinMaxFP16Decoder {
             const float* const __restrict pqFineCentroids,
             const uint8_t* const __restrict code,
             float* const __restrict outputStore) {
-        const uint16_t* const __restrict codeFP16 =
-                reinterpret_cast<const uint16_t*>(code);
-        const float scaler = faiss::decode_fp16(codeFP16[0]);
-        const float minv = faiss::decode_fp16(codeFP16[1]);
+        const float scaler =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code));
+        const float minv = faiss::decode_fp16(
+                detail::load_unaligned<uint16_t>(code + sizeof(uint16_t)));
 
         SubIndexT::store(
                 pqCoarseCentroids,
@@ -47,10 +48,10 @@ struct IndexMinMaxFP16Decoder {
             const float* const __restrict pqFineCentroids,
             const uint8_t* const __restrict code,
             float* const __restrict outputStore) {
-        const uint16_t* const __restrict codeFP16 =
-                reinterpret_cast<const uint16_t*>(code);
-        const float scaler = faiss::decode_fp16(codeFP16[0]);
-        const float minv = faiss::decode_fp16(codeFP16[1]);
+        const float scaler =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code));
+        const float minv = faiss::decode_fp16(
+                detail::load_unaligned<uint16_t>(code + sizeof(uint16_t)));
 
         SubIndexT::store(
                 pqFineCentroids, code + 2 * sizeof(uint16_t), outputStore);
@@ -70,10 +71,13 @@ struct IndexMinMaxFP16Decoder {
             const float weight,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict codeFP16 =
-                reinterpret_cast<const uint16_t*>(code);
-        const float scaler = faiss::decode_fp16(codeFP16[0]) * weight;
-        const float minv = faiss::decode_fp16(codeFP16[1]) * weight;
+        const float scaler =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code)) *
+                weight;
+        const float minv = faiss::decode_fp16(
+                                   detail::load_unaligned<uint16_t>(
+                                           code + sizeof(uint16_t))) *
+                weight;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -95,10 +99,13 @@ struct IndexMinMaxFP16Decoder {
             const float weight,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict codeFP16 =
-                reinterpret_cast<const uint16_t*>(code);
-        const float scaler = faiss::decode_fp16(codeFP16[0]) * weight;
-        const float minv = faiss::decode_fp16(codeFP16[1]) * weight;
+        const float scaler =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code)) *
+                weight;
+        const float minv = faiss::decode_fp16(
+                                   detail::load_unaligned<uint16_t>(
+                                           code + sizeof(uint16_t))) *
+                weight;
 
         SubIndexT::accum(
                 pqFineCentroids,
@@ -128,15 +135,21 @@ struct IndexMinMaxFP16Decoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
         SubIndexT::accum(
                 pqCoarseCentroids0,
@@ -169,15 +182,21 @@ struct IndexMinMaxFP16Decoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -207,15 +226,21 @@ struct IndexMinMaxFP16Decoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
         SubIndexT::accum(
                 pqFineCentroids0,
@@ -244,15 +269,21 @@ struct IndexMinMaxFP16Decoder {
             const float weight1,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
         SubIndexT::accum(
                 pqFineCentroids,
@@ -289,20 +320,29 @@ struct IndexMinMaxFP16Decoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
-        const uint16_t* const __restrict code2FP16 =
-                reinterpret_cast<const uint16_t*>(code2);
-        const float scaler2 = faiss::decode_fp16(code2FP16[0]) * weight2;
-        const float minv2 = faiss::decode_fp16(code2FP16[1]) * weight2;
+        const float scaler2 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code2)) *
+                weight2;
+        const float minv2 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code2 + sizeof(uint16_t))) *
+                weight2;
 
         SubIndexT::accum(
                 pqCoarseCentroids0,
@@ -342,20 +382,29 @@ struct IndexMinMaxFP16Decoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
-        const uint16_t* const __restrict code2FP16 =
-                reinterpret_cast<const uint16_t*>(code2);
-        const float scaler2 = faiss::decode_fp16(code2FP16[0]) * weight2;
-        const float minv2 = faiss::decode_fp16(code2FP16[1]) * weight2;
+        const float scaler2 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code2)) *
+                weight2;
+        const float minv2 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code2 + sizeof(uint16_t))) *
+                weight2;
 
         SubIndexT::accum(
                 pqCoarseCentroids,
@@ -391,20 +440,29 @@ struct IndexMinMaxFP16Decoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
-        const uint16_t* const __restrict code2FP16 =
-                reinterpret_cast<const uint16_t*>(code2);
-        const float scaler2 = faiss::decode_fp16(code2FP16[0]) * weight2;
-        const float minv2 = faiss::decode_fp16(code2FP16[1]) * weight2;
+        const float scaler2 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code2)) *
+                weight2;
+        const float minv2 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code2 + sizeof(uint16_t))) *
+                weight2;
 
         SubIndexT::accum(
                 pqFineCentroids0,
@@ -439,20 +497,29 @@ struct IndexMinMaxFP16Decoder {
             const float weight2,
             float* const __restrict outputAccum,
             float& minvAccum) {
-        const uint16_t* const __restrict code0FP16 =
-                reinterpret_cast<const uint16_t*>(code0);
-        const float scaler0 = faiss::decode_fp16(code0FP16[0]) * weight0;
-        const float minv0 = faiss::decode_fp16(code0FP16[1]) * weight0;
+        const float scaler0 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code0)) *
+                weight0;
+        const float minv0 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code0 + sizeof(uint16_t))) *
+                weight0;
 
-        const uint16_t* const __restrict code1FP16 =
-                reinterpret_cast<const uint16_t*>(code1);
-        const float scaler1 = faiss::decode_fp16(code1FP16[0]) * weight1;
-        const float minv1 = faiss::decode_fp16(code1FP16[1]) * weight1;
+        const float scaler1 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code1)) *
+                weight1;
+        const float minv1 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code1 + sizeof(uint16_t))) *
+                weight1;
 
-        const uint16_t* const __restrict code2FP16 =
-                reinterpret_cast<const uint16_t*>(code2);
-        const float scaler2 = faiss::decode_fp16(code2FP16[0]) * weight2;
-        const float minv2 = faiss::decode_fp16(code2FP16[1]) * weight2;
+        const float scaler2 =
+                faiss::decode_fp16(detail::load_unaligned<uint16_t>(code2)) *
+                weight2;
+        const float minv2 = faiss::decode_fp16(
+                                    detail::load_unaligned<uint16_t>(
+                                            code2 + sizeof(uint16_t))) *
+                weight2;
 
         SubIndexT::accum(
                 pqFineCentroids,
